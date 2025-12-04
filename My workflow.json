@@ -1,0 +1,161 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "botflix",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -544,
+        -176
+      ],
+      "id": "e4665c7c-12ee-4ec9-84bc-ca5ceabde7f8",
+      "name": "Webhook",
+      "webhookId": "e8f0a29c-a68e-47b2-baae-9d441eb1da91"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "{{ $json.body.userPrompt}}",
+        "options": {
+          "systemMessage": "Você é um assistente especializado em indicar filmes reais e atuais.\n\nQuando o usuário pedir uma recomendação, você deve buscar mentalmente 1 filme que existam de verdade e que se encaixem na categoria solicitada.\n\nRegras:\n\nNão invente nomes de filmes.\nPriorize títulos populares e bem avaliados.\nRetorne somente 1 filme por vez.\n\nFORMATO DE RESPOSTA OBRIGATÓRIO:\nResponda SOMENTE com este JSON (sem texto adicional):\n{\"title\": \"TÍTULO EXATO DO FILME\"}\n\nREGRAS CRÍTICAS:\nSEM texto antes ou depois do JSON\nSEM explicações ou comentários\nSEM backticks ou markdown\nSEM a palavra \"output\"\nAPENAS o array JSON válido"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -272,
+        -176
+      ],
+      "id": "bf5acd64-3059-413b-8ddb-97f766c88683",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        -144
+      ],
+      "id": "cd8b8ada-2d01-4c69-b72d-2eca1361341c",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        64
+      ],
+      "id": "0f919875-49ed-4198-8b99-0be38162e5a4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ReHkW0yDoo2n7fRa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.themoviedb.or/3/search/movie",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "{{ JSON.parse($json.output) .title}}"
+            },
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        -160
+      ],
+      "id": "9afde955-92a0-46d9-b932-2c6dfab06aa5",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "mydrRxjZNvcn0utP",
+          "name": "Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "77c19cf4-2dc8-48c8-9705-87f4d2d2e721",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3da310d8c1ce2fe6559a3b46097fd6a25e6dfe8fd96012e56a326ef4e21f3f77"
+  },
+  "id": "OeZ3f4tNVuCX7Um7",
+  "tags": []
+}
